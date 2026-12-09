@@ -19,7 +19,7 @@ enum AppTheme {
 // MARK: - 应用定义（首页卡片元数据）
 
 enum GlassApp: String, CaseIterable, Identifiable {
-    case qq, wechat, x, jd, weibo
+    case qq, wechat
 
     var id: String { rawValue }
 
@@ -27,9 +27,6 @@ enum GlassApp: String, CaseIterable, Identifiable {
         switch self {
         case .qq: "QQ"
         case .wechat: "WeChat"
-        case .x: "X"
-        case .jd: "京东"
-        case .weibo: "微博"
         }
     }
 
@@ -37,9 +34,6 @@ enum GlassApp: String, CaseIterable, Identifiable {
         switch self {
         case .qq: "熟悉的聊天，轻盈的新样式"
         case .wechat: "让日常交流多一点通透"
-        case .x: "让时间线多一点通透"
-        case .jd: "让熟悉的底栏轻盈悬浮"
-        case .weibo: "打开本地的液态玻璃实验"
         }
     }
 
@@ -47,9 +41,6 @@ enum GlassApp: String, CaseIterable, Identifiable {
         switch self {
         case .qq: ["按 QQ 号开启", "缺失资源补齐"]
         case .wechat: ["按账号缓存开启", "Duo 搜索样式"]
-        case .x: ["配置持久保存"]
-        case .jd: ["玻璃悬浮底栏", "启动配置同步"]
-        case .weibo: ["三个实验一起写", "AB 缓存锁定"]
         }
     }
 
@@ -58,9 +49,6 @@ enum GlassApp: String, CaseIterable, Identifiable {
         switch self {
         case .qq: "🐧"
         case .wechat: "💬"
-        case .x: "𝕏"
-        case .jd: "🐶"
-        case .weibo: "👁️"
         }
     }
 
@@ -68,9 +56,6 @@ enum GlassApp: String, CaseIterable, Identifiable {
         switch self {
         case .qq: Color(uiColor: UIColor(red: 0.20, green: 0.63, blue: 0.96, alpha: 1))
         case .wechat: Color(uiColor: UIColor(red: 0.07, green: 0.75, blue: 0.38, alpha: 1))
-        case .x: .black
-        case .jd: Color(uiColor: UIColor(red: 0.90, green: 0.16, blue: 0.22, alpha: 1))
-        case .weibo: Color(uiColor: UIColor(red: 0.96, green: 0.42, blue: 0.13, alpha: 1))
         }
     }
 
@@ -78,9 +63,6 @@ enum GlassApp: String, CaseIterable, Identifiable {
         switch self {
         case .qq: AppTheme.accentBlue
         case .wechat: AppTheme.wechatGreen
-        case .x: .primary
-        case .jd: Color(uiColor: UIColor(red: 0.85, green: 0.15, blue: 0.20, alpha: 1))
-        case .weibo: Color(uiColor: UIColor(red: 0.90, green: 0.38, blue: 0.10, alpha: 1))
         }
     }
 }

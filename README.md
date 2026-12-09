@@ -51,8 +51,8 @@ xcodegen generate
 open WCDuoGlass.xcodeproj   # 选自己的开发者团队签名
 ```
 
-侧载时务必保留 **App Groups** 能力（`group.com.example.wcduoglass`）——
-这是 `worse_query` 沙盒扩展工作的前提，不要改 Bundle ID / App Group。
+侧载时务必保留 **App Groups** 能力（`group.com.jisuwl.app`，Bundle ID 为 `com.jisuwl.app`）——
+这是 `worse_query` 沙盒扩展工作的前提，Bundle ID 与 App Group 需保持配套，不要单独改动。
 
 > 依赖 `worse_query`（`container_query` 沙盒扩展），仅在 **iOS 27.3 beta 1 及以下**可用；
 > 更高版本系统已修补该漏洞。

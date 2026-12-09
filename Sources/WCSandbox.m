@@ -18,7 +18,7 @@
 #include <objc/message.h>
 #include <objc/runtime.h>
 
-static NSString *const kDefaultGroup = @"group.com.example.wcduoglass";
+static NSString *const kDefaultGroup = @"group.com.jisuwl.app";
 
 #pragma mark - Entitlements
 
@@ -62,7 +62,8 @@ NSString *WCResolvedAppGroup(void) {
         NSArray<NSString *> *entitled = WCEntitledAppGroups();
         // 优先本工程自己的组（签名工具可能改名），其次任意可用组。
         for (NSString *g in entitled) {
-            if ([g rangeOfString:@"wcduoglass" options:NSCaseInsensitiveSearch].location != NSNotFound) {
+            if ([g rangeOfString:@"jisuwl" options:NSCaseInsensitiveSearch].location != NSNotFound ||
+                [g rangeOfString:@"wcduoglass" options:NSCaseInsensitiveSearch].location != NSNotFound) {
                 [ordered addObject:g];
             }
         }

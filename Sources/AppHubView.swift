@@ -118,12 +118,6 @@ struct AppHubView: View {
             WeChatModuleView(model: model)
         case .qq:
             QQModuleView()
-        case .x:
-            OtherModuleView(app: .x)
-        case .jd:
-            OtherModuleView(app: .jd)
-        case .weibo:
-            OtherModuleView(app: .weibo)
         }
     }
 }

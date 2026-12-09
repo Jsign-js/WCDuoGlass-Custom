@@ -380,7 +380,7 @@ final class AppModel: ObservableObject {
     }
 
     private func recordKey(_ key: String, _ dir: String) -> String {
-        "wcduoglass.toggle.\(dir).\(key)"
+        "jisuwl.toggle.\(dir).\(key)"
     }
 
     private func loadRecord(_ key: String, _ dir: String) -> ToggleRecord? {

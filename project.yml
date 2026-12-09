@@ -14,7 +14,7 @@ targets:
           enabled: 1
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.wcduoglass
+        PRODUCT_BUNDLE_IDENTIFIER: com.jisuwl.app
         PRODUCT_NAME: WCDuoGlass
         # 填你自己的 Team ID（AltStore/SideStore 会自动覆盖）
         DEVELOPMENT_TEAM: ""
@@ -30,8 +30,8 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon"
-        MARKETING_VERSION: "1.1.0"
-        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "1.2.0"
+        CURRENT_PROJECT_VERSION: "5"
         SWIFT_VERSION: "5.0"
         CODE_SIGN_ENTITLEMENTS: WCDuoGlass.entitlements
         SWIFT_OBJC_BRIDGING_HEADER: Sources/Bridge.h
