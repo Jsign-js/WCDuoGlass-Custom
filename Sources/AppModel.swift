@@ -21,18 +21,28 @@ private func describeWorseQuery(_ code: Int64) -> String {
 /// 由 `[[WCExpt externalIMP] getExpt:key withBoolDef:NO]` 重新读取。
 enum ExptTarget: String, CaseIterable, Identifiable, Sendable {
     case liquidGlass
+    case duoSearch
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .liquidGlass: "液态玻璃主开关"
+        case .liquidGlass: "液态玻璃"
+        case .duoSearch: "Duo 搜索样式"
         }
     }
 
     var key: String {
         switch self {
         case .liquidGlass: WCExptKeyLiquidGlass
+        case .duoSearch: "clicfg_ios_websearch_duo_new_style"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .liquidGlass: "悬浮标签栏与玻璃控件"
+        case .duoSearch: "独立的搜索页样式选项"
         }
     }
 
@@ -40,6 +50,8 @@ enum ExptTarget: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .liquidGlass:
             "控制标签栏、返回控件、输入框等是否走悬浮玻璃样式。这是主开关。"
+        case .duoSearch:
+            "独立的搜索页样式选项。此项受微信的设备适配限制，直板机可能没有变化；无需开启它来配合液态玻璃。"
         }
     }
 }
@@ -496,6 +508,77 @@ final class AppModel: ObservableObject {
         }
 
         await refreshSwitchState()
+    }
+
+    // MARK: - 多开关通用接口（供微信详情页两个开关各自独立使用）
+
+    /// 读取任意实验 key 的当前状态，不改动单例开关状态。
+    func readState(for target: ExptTarget) async -> (on: Bool, status: String) {
+        guard let dir = selectedDirectory else { return (false, "先定位实验目录") }
+        let key = target.key
+        let state = await Task.detached {
+            WCExptInsert.state(forKey: key, inDirectory: dir)
+        }.value
+        if !state.exists {
+            return (false, "本地缓存里没有这个 key（当前为关）")
+        } else if let value = state.value {
+            let on = (Int(value) ?? 0) != 0
+            return (on, "当前值 \(value)（\(on ? "已开启" : "已关闭")）")
+        }
+        return (false, "key 存在但没读到值，按关闭处理")
+    }
+
+    /// 写入任意实验 key：开 = 写 1 并记录原始状态；关 = 还原到修改前。
+    func setState(for target: ExptTarget, on: Bool) async -> (on: Bool, status: String) {
+        guard let dir = selectedDirectory else { return (!on, "先定位实验目录") }
+        busy = true
+        defer { busy = false }
+        let key = target.key
+
+        if on {
+            if loadRecord(key, dir) == nil {
+                let state = await Task.detached {
+                    WCExptInsert.state(forKey: key, inDirectory: dir)
+                }.value
+                let record = ToggleRecord(
+                    existed: state.exists,
+                    exptId: state.exptId ?? WCExptInsert.defaultExptId(),
+                    itemBase64: state.itemBytes?.base64EncodedString()
+                )
+                saveRecord(record, key, dir)
+            }
+            let result: (Bool, String) = await Task.detached {
+                let r = WCExptInsert.writeKey(key, value: "1", inDirectory: dir)
+                return (r.ok, r.log)
+            }.value
+            appendSection("开启 \(key)", result.1)
+            refreshBackups()
+            if !result.0 { return (false, "开启失败：\(result.1)") }
+            lastError = nil
+        } else {
+            guard let record = loadRecord(key, dir) else {
+                let result: (Bool, String) = await Task.detached {
+                    let r = WCExptInsert.writeKey(key, value: "0", inDirectory: dir)
+                    return (r.ok, r.log)
+                }.value
+                appendSection("关闭 \(key)（写 0）", result.1)
+                refreshBackups()
+                if !result.0 { return (true, "关闭失败") }
+                lastError = nil
+                return await readState(for: target)
+            }
+            let itemBytes = record.itemBase64.flatMap { Data(base64Encoded: $0) }
+            let result: (Bool, String) = await Task.detached {
+                let r = WCExptInsert.restoreKey(key, exptId: record.exptId, itemBytes: itemBytes, inDirectory: dir)
+                return (r.ok, r.log)
+            }.value
+            appendSection("还原 \(key)", result.1)
+            refreshBackups()
+            if !result.0 { return (true, "还原失败") }
+            clearRecord(key, dir)
+            lastError = nil
+        }
+        return await readState(for: target)
     }
 
     /// 导出某个文件的完整结构，用于人工确认 schema。

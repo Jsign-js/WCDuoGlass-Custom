@@ -21,7 +21,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
         REGISTER_APP_GROUPS: YES
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: 玻璃开关-定制版
+        INFOPLIST_KEY_CFBundleDisplayName: 玻璃助手
         INFOPLIST_KEY_CFBundleDevelopmentRegion: zh-Hans
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
