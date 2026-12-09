@@ -1,0 +1,19 @@
+name: Probe Runners
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, macos-15, macos-latest, macos-13]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Info
+        run: |
+          echo "runner=${{ matrix.runner }}"
+          uname -a
+          sw_vers || true
+          xcodebuild -version || true
