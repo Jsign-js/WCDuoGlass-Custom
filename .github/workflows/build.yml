@@ -1,0 +1,86 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcode-select -p
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned archive, fallback to plain build)
+        run: |
+          APP="build/WCDuoGlass.xcarchive/Products/Applications/WCDuoGlass.app"
+          set +e
+          xcodebuild \
+            -project WCDuoGlass.xcodeproj \
+            -scheme WCDuoGlass \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/WCDuoGlass.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            REGISTER_APP_GROUPS=NO \
+            archive
+          ARC=$?
+          set -e
+          if [ $ARC -ne 0 ] || [ ! -d "$APP" ]; then
+            echo "::warning::archive 未产出 .app（exit=$ARC），改用 plain build 兜底"
+            xcodebuild \
+              -project WCDuoGlass.xcodeproj \
+              -scheme WCDuoGlass \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build/dd \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              REGISTER_APP_GROUPS=NO \
+              build
+            mkdir -p build/WCDuoGlass.xcarchive/Products/Applications
+            cp -R build/dd/Build/Products/Release-iphoneos/WCDuoGlass.app \
+                  build/WCDuoGlass.xcarchive/Products/Applications/
+          fi
+          ls -la build/WCDuoGlass.xcarchive/Products/Applications/
+          file "build/WCDuoGlass.xcarchive/Products/Applications/WCDuoGlass.app/WCDuoGlass"
+
+      - name: Package unsigned IPA
+        run: |
+          set -e
+          APP="build/WCDuoGlass.xcarchive/Products/Applications/WCDuoGlass.app"
+          rm -rf build/Payload build/out
+          mkdir -p build/Payload build/out
+          cp -R "$APP" build/Payload/
+          cd build
+          zip -qry out/GlassSwitch-Custom-unsigned.ipa Payload
+          ls -lh out/
+          unzip -l out/GlassSwitch-Custom-unsigned.ipa | head -20
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlassSwitch-Custom-ipa
+          path: build/out/GlassSwitch-Custom-unsigned.ipa
+          if-no-files-found: error
